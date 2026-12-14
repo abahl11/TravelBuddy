@@ -1,3 +1,5 @@
+Live Link: https://travel-buddy-u6zl.onrender.com/
+
 # TravelBuddy – Find Your Travel Companion
 
 **TravelBuddy** is a MERN-stack web application designed to help college students find travel companions, discover people visiting the same destinations, and coordinate trips together.
