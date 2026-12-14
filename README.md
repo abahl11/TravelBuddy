@@ -1,167 +1,99 @@
-Live Website:https://travel-buddy-u6zl.onrender.com
-# Travel Buddy
+# TravelBuddy – Find Your Travel Companion
 
-Find fellow students heading the same way. Post a journey, accept companions,
-split the costs, and review each other afterwards.
+**TravelBuddy** is a MERN-stack web application designed to help college students find travel companions, discover people visiting the same destinations, and coordinate trips together.
 
-React (Create React App) + Express + MongoDB, deployed as **one service on one
-URL**: Express serves the compiled React app and the `/api` routes together.
+Planning a trip alone can sometimes be difficult, especially when you want someone to share the experience with. TravelBuddy aims to solve this problem by connecting people with similar travel plans and making group travel easier.
 
-```
-mongo_back/
-├── client/          React app (Tailwind)
-├── server/          Express API + static hosting of client/build
-├── render.yaml      Render blueprint
-└── package.json     workspace scripts
-```
+## Project Overview
 
-## Running locally
+TravelBuddy provides a platform where students can:
 
-**Requirements:** Node 20+, and a MongoDB you can reach (local `mongod`, or a
-free MongoDB Atlas cluster).
+1. Create an account and log in.
+2. Create a trip by entering their destination, travel dates, and trip description.
+3. Discover other travelers planning trips to similar destinations.
+4. Connect with people who have compatible travel plans.
+5. Coordinate their travel plans and explore opportunities to travel together.
+6. Split and manage shared travel expenses among group members.
 
-```bash
-# 1. install everything
-npm run install:all
+The main idea is simple: **You don't always need to travel alone. Find someone heading to the same destination!**
 
-# 2. configure the API
-cp server/.env.example server/.env
-#    then edit server/.env and set MONGO_URI and JWT_SECRET
-#    generate a secret with:
-#    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+## The Problem
 
-# 3. optional: maps. Both free tiers, neither needs a credit card.
-#    Add to server/.env:
-#      GEOAPIFY_API_KEY   city autocomplete   https://myprojects.geoapify.com
-#      MAPTILER_API_KEY   map tiles           https://cloud.maptiler.com
+Students often want to explore new places but face challenges such as:
 
-# 4. optional: fill the university list, and some demo journeys
-npm run seed
-npm run seed -- --demo      # also creates 3 demo accounts (password: demo1234)
+- Not having friends available to travel with.
+- Finding people with similar travel interests.
+- Discovering other travelers visiting the same destination.
+- Coordinating travel plans with people who have similar schedules.
+- Managing and splitting expenses fairly during group trips.
 
-# 5. start both, with live reload
-npm run dev
-```
+TravelBuddy addresses these challenges by bringing travelers together through a single platform.
 
-- Client: <http://localhost:3000> (proxies `/api` to the server)
-- API: <http://localhost:5000>, health check at `/api/health`
+## Key Features
 
-To run only one side: `npm run dev:server` or `npm run dev:client`.
+### 1. User Authentication
 
-### Production build locally
+- User registration and login.
+- Secure user authentication.
+- Individual user profiles.
 
-```bash
-npm run build     # installs deps and compiles client/build
-npm start         # Express serves the API *and* the built client on :5000
-```
+### 2. Trip Management
 
-## Deploying to Render
+- Create and publish travel plans.
+- Specify destinations, travel dates, and trip descriptions.
+- Manage trip information.
 
-The app is a single Render **Web Service** — no separate static site, no Docker.
+### 3. Location-Based Trip Discovery
 
-### 1. Create a database
+- Discover trips based on geographical proximity.
+- Find travelers visiting nearby or similar destinations.
+- Use geographical coordinates to support location-based searches.
 
-Render does not host MongoDB, so use [MongoDB Atlas](https://www.mongodb.com/atlas)
-(the free M0 tier is enough):
+### 4. Traveler Connections
 
-1. Create a cluster and a database user.
-2. Under **Network Access**, allow `0.0.0.0/0` — Render's outbound IPs are not
-   fixed on the free plan.
-3. Copy the connection string. Add the database name before the `?`, e.g.
-   `mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/travelbuddy?retryWrites=true&w=majority`
+- Discover people with similar travel interests.
+- Connect with potential travel companions.
+- Coordinate travel plans.
 
-### 2. Create the service
+### 5. Expense Splitter
 
-Push this repo to GitHub, then in Render either:
+- Track shared expenses during group trips.
+- Split expenses among multiple travelers.
+- Maintain expense records to make group expense management easier.
+- Help travelers keep track of shared costs and individual contributions.
 
-- **Blueprint:** New → Blueprint, point it at the repo. `render.yaml` sets
-  everything up, or
-- **Manual:** New → Web Service with:
+## How It Works
 
-  | Setting | Value |
-  | --- | --- |
-  | Runtime | Node |
-  | Build command | `npm run build` |
-  | Start command | `npm start` |
-  | Health check path | `/api/health` |
+A typical user journey looks like this:
 
-### 3. Set the environment variables
+1. **Sign Up:** A student creates an account on TravelBuddy.
+2. **Create a Trip:** The student adds their destination, travel dates, and other details.
+3. **Discover Travelers:** The application helps identify other travelers with relevant destinations and plans.
+4. **Connect:** Users can connect with people whose travel plans align with theirs.
+5. **Plan Together:** Travelers coordinate their plans and organize their trips.
+6. **Split Expenses:** Group members can record shared expenses and manage how costs are divided.
 
-In the service's **Environment** tab:
+## Technology Stack
 
-| Key | Required | Notes |
-| --- | --- | --- |
-| `MONGO_URI` | yes | The Atlas connection string from step 1. |
-| `JWT_SECRET` | yes | 32+ random characters. The blueprint generates one. |
-| `NODE_ENV` | yes | `production` |
-| `CI` | yes | `false` — Create React App treats warnings as errors otherwise. |
-| `GEOAPIFY_API_KEY` | no | City autocomplete. Free 3,000/day, no card. Stays server-side. |
-| `MAPTILER_API_KEY` | no | Map tiles. Free 100k loads/month, no card. Sent to the browser — restrict it by origin. |
-| `EMAIL_USER` / `EMAIL_PASSWORD` | no | Enables join-request notification emails. |
-| `CLIENT_URL` | no | Leave blank. Only needed if a separate front end calls this API. |
+- **Frontend:** React.js
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB
+- **Geocoding:** Mapbox Geocoding API
+- **Geospatial Queries:** MongoDB 2dsphere indexing
 
-Map keys are read at runtime and served to the client from `/api/config`, so
-rotating one needs only a restart, not a rebuild.
+## How Location Matching Works
 
-The service boots, connects to Mongo, builds its indexes, and serves the whole
-app from the Render URL. `/api/*` is the API; everything else returns the React
-app, so deep links and refreshes work.
+One of the important technical aspects of TravelBuddy is its location-based discovery functionality.
 
-> **Free plan note:** the service sleeps after inactivity, so the first request
-> after a while takes ~30 seconds to wake up.
+Instead of relying only on destination names, the application uses geographical coordinates to support location-based searches.
 
-## API
+The process works as follows:
 
-All routes are prefixed with `/api`. Protected routes need
-`Authorization: Bearer <token>`.
+1. A user enters a destination.
+2. The Mapbox Geocoding API converts the destination into geographical coordinates (latitude and longitude).
+3. The coordinates are stored in MongoDB using the GeoJSON Point format.
+4. MongoDB's `2dsphere` geospatial index enables efficient geographical queries.
+5. Queries such as `$near` and `$geoWithin` can be used to discover trips within a specified geographical area.
 
-| Method | Route | Access | Purpose |
-| --- | --- | --- | --- |
-| `GET` | `/health` | public | Service and database status |
-| `POST` | `/users` | public | Register |
-| `POST` | `/users/login` | public | Log in |
-| `GET`/`PUT` | `/users/profile` | private | Read / update own profile |
-| `GET` | `/users/:id` | public | Public profile with reviews |
-| `GET` | `/journeys` | public | Search — `destination`, `lat`+`lng`+`radius`, `departureDate`, `university`, `transportMode`, `creator`, `companion`, `status`, `includePast`, `limit` |
-| `POST` | `/journeys` | private | Create a journey |
-| `GET` | `/journeys/nearby` | public | Starting or ending near `lat`/`lng` |
-| `GET` | `/journeys/along-route` | public | Route passes near `lat`/`lng` |
-| `POST` | `/journeys/intersect-area` | public | Route crosses a GeoJSON polygon |
-| `GET` | `/journeys/university` | private | Journeys from your own university |
-| `GET`/`PUT`/`DELETE` | `/journeys/:id` | mixed | Read / update / delete (creator only for writes) |
-| `POST` | `/journeys/:id/join` | private | Ask to join |
-| `PUT` | `/journeys/:id/companions/:userId` | private | Accept or reject a request |
-| `PUT` | `/journeys/:id/complete` | private | Mark completed |
-| `PUT` | `/journeys/:id/cancel` | private | Cancel |
-| `GET`/`POST` | `/messages` | private | Conversation list / send |
-| `GET` | `/messages/unread-count` | private | Unread badge count |
-| `GET` | `/messages/:userId` | private | One conversation (marks it read) |
-| `POST` | `/expenses` | private | Add an expense (participants only) |
-| `GET` | `/expenses/journey/:id` | private | A journey's expenses |
-| `GET` | `/expenses/journey/:id/summary` | private | Balances and settlement plan |
-| `PUT` | `/expenses/:id/settle` | private | Mark your share paid |
-| `POST` | `/reviews` | private | Review a companion after completion |
-| `GET` | `/reviews/user/:userId` | public | Reviews about a person |
-| `GET` | `/universities` | public | University list |
-| `GET` | `/geocode/autocomplete` | public | City suggestions (proxies Geoapify, key stays server-side) |
-| `GET` | `/config` | public | Runtime map configuration for the client |
+This enables location-aware travel discovery rather than relying entirely on text-based destination matching.
 
-## Notes on how it works
-
-- **Coordinates are optional.** A journey posted without map data is still
-  created and searchable by text; it just does not take part in proximity
-  searches. This is what keeps the app fully usable with no map keys at all.
-- **Maps are OpenStreetMap-backed**, via MapTiler for tiles and Geoapify for
-  city search. Neither free tier requires a credit card, so there is no route
-  to a surprise bill. The Geoapify key never reaches the browser: autocomplete
-  is proxied through `/api/geocode`, with a short in-memory cache so repeated
-  keystroke prefixes do not each cost quota.
-- **Proximity search** uses `$geoWithin` / `$centerSphere` rather than `$near`,
-  because `$near` cannot be combined with a sort or nested inside `$or`.
-- **No transactions.** Every write is a single document, which MongoDB is
-  already atomic over, so the app runs against a standalone `mongod` as well as
-  a replica set.
-- **Ratings** on a user are recalculated from the reviews after every review
-  write, so `averageRating` never drifts.
-- **Deleting a journey** also deletes its expenses and reviews, and detaches its
-  messages.
